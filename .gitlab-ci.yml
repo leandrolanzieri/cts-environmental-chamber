@@ -81,6 +81,21 @@ py310:
   image: "ghcr.io/astral-sh/uv:$UV_VERSION-python3.10-$BASE_LAYER"
   <<: *test_script
 
+py311:
+  stage: test
+  image: "ghcr.io/astral-sh/uv:$UV_VERSION-python3.11-$BASE_LAYER"
+  <<: *test_script
+
+py312:
+  stage: test
+  image: "ghcr.io/astral-sh/uv:$UV_VERSION-python3.12-$BASE_LAYER"
+  <<: *test_script
+
+py313:
+  stage: test
+  image: "ghcr.io/astral-sh/uv:$UV_VERSION-python3.13-$BASE_LAYER"
+  <<: *test_script
+
 static_tests:
   stage: test
   image: "ghcr.io/astral-sh/uv:$UV_VERSION-python$PYTHON_VERSION-$BASE_LAYER"
