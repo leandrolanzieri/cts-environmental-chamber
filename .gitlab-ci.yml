@@ -9,7 +9,12 @@ variables:
   PIP_CACHE_DIR: $CI_PROJECT_DIR/.cache/pip
   PIPX_HOME: $CI_PROJECT_DIR/.cache/pipx
   PRE_COMMIT_HOME: $CI_PROJECT_DIR/.cache/pre-commit
-
+  UV_VERSION: "0.7.4"
+  PYTHON_VERSION: "3.12"
+  BASE_LAYER: bookworm-slim
+  # GitLab CI creates a separate mountpoint for the build directory,
+  # so we need to copy instead of using hard links.
+  UV_LINK_MODE: copy
 
 workflow:
   rules:
@@ -38,20 +43,19 @@ default:
     # Setup git (used for setuptools-scm)
     - git config --global user.email "you@example.com"
     - git config --global user.name "Your Name"
-    # Install dependencies for the testing environment
-    - pip install -U pip tox pipx
+    - uv sync
 
 check:
   stage: prepare
-  image: "python:3.10"
+  image: "ghcr.io/astral-sh/uv:$UV_VERSION-python$PYTHON_VERSION-$BASE_LAYER"
   script:
     - pipx run pre-commit run --all-files --show-diff-on-failure
 
 build:
   stage: prepare
-  image: "python:3.10"
+  image: "ghcr.io/astral-sh/uv:$UV_VERSION-python$PYTHON_VERSION-$BASE_LAYER"
   script:
-    - tox -e clean,build
+    - uv build
   variables:
     GIT_DEPTH: "0"  # deep-clone
   artifacts:
@@ -61,35 +65,28 @@ build:
 .test_script: &test_script
   dependencies: [build]
   script:
-    - tox --installpkg dist/*.whl -- -rFEx --durations 10 --color yes
+    - uv run poe test
 
 py38:
   stage: test
-  image: "python:3.8"
+  image: "ghcr.io/astral-sh/uv:$UV_VERSION-python3.8-$BASE_LAYER"
   <<: *test_script
 
 py39:
   stage: test
-  image: "python:3.9"
+  image: "ghcr.io/astral-sh/uv:$UV_VERSION-python3.9-$BASE_LAYER"
   <<: *test_script
 
 py310:
   stage: test
-  image: "python:3.10"
-  <<: *test_script
-
-mamba:
-  stage: test
-  image: "condaforge/mambaforge"
-  before_script:
-    - mamba install -y pip pipx 'tox!=4.0.*,!=4.1.*'
+  image: "ghcr.io/astral-sh/uv:$UV_VERSION-python3.10-$BASE_LAYER"
   <<: *test_script
 
 static_tests:
   stage: test
-  image: "python:3.10"
+  image: "ghcr.io/astral-sh/uv:$UV_VERSION-python$PYTHON_VERSION-$BASE_LAYER
   script:
-    - tox -e lint
+    - uv run poe lint
 
 pages:
   image: "python:3.10"
