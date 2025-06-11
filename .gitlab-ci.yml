@@ -42,16 +42,13 @@ default:
     - python --version  # useful for debugging
     - apt update -y
     - apt install git -y
-    # Setup git (used for setuptools-scm)
-    - git config --global user.email "you@example.com"
-    - git config --global user.name "Your Name"
     - uv sync
 
 check:
   stage: prepare
   image: "ghcr.io/astral-sh/uv:$UV_VERSION-python$PYTHON_VERSION-$BASE_LAYER"
   script:
-    - pipx run pre-commit run --all-files --show-diff-on-failure
+    - uv run poe pre_commit
 
 build:
   stage: prepare

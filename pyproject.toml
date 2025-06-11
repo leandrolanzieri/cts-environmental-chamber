@@ -38,6 +38,7 @@ testpaths = ["tests"]
 [tool.poe.tasks]
 test = "pytest tests"
 lint = "ruff check src tests --fix"
+pre_commit = "pre-commit run --all-files --show-diff-on-failure"
 
 [tool.ruff]
 line-length = 100
