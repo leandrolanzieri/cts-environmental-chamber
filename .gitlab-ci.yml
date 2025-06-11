@@ -6,9 +6,8 @@ stages:
 
 variables:
   # Change cache dirs to be inside the project (can only cache local items)
-  PIP_CACHE_DIR: $CI_PROJECT_DIR/.cache/pip
-  PIPX_HOME: $CI_PROJECT_DIR/.cache/pipx
   PRE_COMMIT_HOME: $CI_PROJECT_DIR/.cache/pre-commit
+  UV_HOME: $CI_PROJECT_DIR/.cache/uv
   UV_VERSION: "0.7.4"
   PYTHON_VERSION: "3.12"
   BASE_LAYER: bookworm-slim
@@ -27,14 +26,11 @@ workflow:
     - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS && $CI_PIPELINE_SOURCE == 'push'
       when: never  # Avoid running the pipeline twice (push + merge request)
     - if: $CI_COMMIT_BRANCH || $CI_COMMIT_TAG
-    # You can also set recurring execution of the pipeline, see:
-    # https://docs.gitlab.com/ee/ci/pipelines/schedules.html
 
 cache:
-  key: pip-pipx-pre-commit-$CI_JOB_IMAGE
+  key: uv-pre-commit-$CI_JOB_IMAGE
   paths:
-    - .cache/pip
-    - .cache/pipx
+    - .cache/uv
     - .cache/pre-commit
 
 default:
@@ -65,6 +61,7 @@ build:
   dependencies: [build]
   script:
     - uv run poe test
+    - uv cache prune --ci
 
 py38:
   stage: test
@@ -111,18 +108,18 @@ pages:
     paths:
       - public
 
-publish:
-  stage: release
-  dependencies: [build]
-  image: "python:3.10"
-  rules: [if: $CI_COMMIT_TAG]
-  variables:
-    # See: https://pypi.org/help/#apitoken
-    # Needs a PYPI_TOKEN protected variable to be configured for `v*` tags, see:
-    # https://docs.gitlab.com/ee/ci/variables/#add-a-cicd-variable-to-a-project
-    # https://docs.gitlab.com/ee/user/project/protected_tags.html
-    TWINE_REPOSITORY: pypi
-    TWINE_USERNAME: __token__
-    TWINE_PASSWORD: $PYPI_TOKEN
-  script:
-    - tox -e publish
+# publish:
+#   stage: release
+#   dependencies: [build]
+#   image: "python:3.10"
+#   rules: [if: $CI_COMMIT_TAG]
+#   variables:
+#     # See: https://pypi.org/help/#apitoken
+#     # Needs a PYPI_TOKEN protected variable to be configured for `v*` tags, see:
+#     # https://docs.gitlab.com/ee/ci/variables/#add-a-cicd-variable-to-a-project
+#     # https://docs.gitlab.com/ee/user/project/protected_tags.html
+#     TWINE_REPOSITORY: pypi
+#     TWINE_USERNAME: __token__
+#     TWINE_PASSWORD: $PYPI_TOKEN
+#   script:
+#     - tox -e publish
