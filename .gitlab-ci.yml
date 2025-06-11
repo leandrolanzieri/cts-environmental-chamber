@@ -7,7 +7,7 @@ stages:
 variables:
   # Change cache dirs to be inside the project (can only cache local items)
   PRE_COMMIT_HOME: $CI_PROJECT_DIR/.cache/pre-commit
-  UV_HOME: $CI_PROJECT_DIR/.cache/uv
+  UV_CACHE_DIR: $CI_PROJECT_DIR/.cache/uv
   UV_VERSION: "0.7.4"
   PYTHON_VERSION: "3.12"
   BASE_LAYER: bookworm-slim
