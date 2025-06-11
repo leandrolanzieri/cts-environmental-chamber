@@ -99,14 +99,14 @@ static_tests:
   script:
     - uv run poe lint
 
-pages:
-  image: "python:3.10"
-  script:
-    - tox -e docs
-    - cp -r docs/_build/html public
-  artifacts:
-    paths:
-      - public
+# pages:
+#   image: "python:3.10"
+#   script:
+#     - tox -e docs
+#     - cp -r docs/_build/html public
+#   artifacts:
+#     paths:
+#       - public
 
 # publish:
 #   stage: release
