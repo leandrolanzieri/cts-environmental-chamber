@@ -161,7 +161,7 @@ class CTSChamberMocker(BaseMocker):
         response = "S"
         response += "1" if self._running else "0"
         response += "0" #error
-        response += "1" if self._paused else "0"
+        response += "1" if not self._paused else "0"
         response += "1" if self._humidity_active() else "0"
         response += "0" # dew_gt_7
         response += "0" # dew_lt_7

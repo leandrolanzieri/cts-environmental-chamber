@@ -385,7 +385,7 @@ class CTSChamber:
             r"^S"
             r"(?P<running>[01])"
             r"(?P<error>[01])"
-            r"(?P<paused>[01])"
+            r"(?P<not_paused>[01])"
             r"(?P<humidity_on>[01])"
             r"(?P<dew_gt_7>[01])"
             r"(?P<dew_lt_7>[01])"
@@ -406,7 +406,7 @@ class CTSChamber:
             state = CTSState(
                 running=bool(int(match.group("running"))),
                 error=bool(int(match.group("error"))),
-                paused=bool(int(match.group("paused"))),
+                paused=not bool(int(match.group("not_paused"))),
                 humidity_on=bool(int(match.group("humidity_on"))),
                 dew_point_above_seven=bool(int(match.group("dew_gt_7"))),
                 dew_point_below_seven=bool(int(match.group("dew_lt_7"))),
@@ -449,7 +449,7 @@ class CTSChamber:
             CTSChamberCommandError: If the command fails or the response is invalid.
             CTSChamberCommunicationError: If there is an error in communication with the device.
         """
-        self._set_digital_channel(3, True)  # Pause the chamber
+        self._set_digital_channel(3, False)  # Pause the chamber
 
     def resume(self) -> None:
         """
@@ -459,7 +459,7 @@ class CTSChamber:
             CTSChamberCommandError: If the command fails or the response is invalid.
             CTSChamberCommunicationError: If there is an error in communication with the device.
         """
-        self._set_digital_channel(3, False)
+        self._set_digital_channel(3, True)
 
     def collect_errors(self) -> None:
         """
