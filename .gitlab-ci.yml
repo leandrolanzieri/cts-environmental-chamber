@@ -40,9 +40,6 @@ cache:
 default:
   before_script:
     - python --version  # useful for debugging
-    # Setup git (used for setuptools-scm)
-    - git config --global user.email "you@example.com"
-    - git config --global user.name "Your Name"
     - uv sync
 
 check:
