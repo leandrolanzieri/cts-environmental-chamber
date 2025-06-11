@@ -122,7 +122,7 @@ class CTSChamberMocker(BaseMocker):
             A bytearray response indicating the success of the operation.
         """
         self._running = value == "1"
-        response = "s"
+        response = "s1"
         return self._create_frame(response)
 
     @scpi_raw_regex(r"s3 (?P<value>.*)")
@@ -137,7 +137,7 @@ class CTSChamberMocker(BaseMocker):
             A bytearray response indicating the success of the operation.
         """
         self._paused = value == "1"
-        response = "s"
+        response = "s3"
         return self._create_frame(response)
 
     def _humidity_active(self) -> bool:

@@ -288,10 +288,10 @@ class CTSChamber:
 
         response = self._send_cmd(message)
 
-        if response != "s":
+        if not response.startswith("s") or int(response[-1]) != channel:
             _LOGGER.error(f"Response does not match expected format: {response}")
             raise CTSChamberCommandError(
-                f"Invalid response format: {response}. Expected format: 'd'"
+                f"Invalid response format: {response}. Expected format: 's{channel}'"
             )
 
     def get_temperature(self) -> Tuple[float, float]:
