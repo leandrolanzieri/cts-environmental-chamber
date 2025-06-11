@@ -84,7 +84,7 @@ py310:
 
 static_tests:
   stage: test
-  image: "ghcr.io/astral-sh/uv:$UV_VERSION-python$PYTHON_VERSION-$BASE_LAYER
+  image: "ghcr.io/astral-sh/uv:$UV_VERSION-python$PYTHON_VERSION-$BASE_LAYER"
   script:
     - uv run poe lint
 
