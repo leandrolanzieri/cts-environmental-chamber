@@ -331,14 +331,14 @@ class CTSChamber:
             CTSChamberCommandError: If the command fails or the response is invalid.
             CTSChamberCommunicationError: If there is an error in communication with the device.
         """
-        minimum_temperature = -40.0
-        match self._chamber_model:
-            case CTSChamberModel.C_40:
-                minimum_temperature = -40.0
-            case CTSChamberModel.C_65:
-                minimum_temperature = -65.0
-            case CTSChamberModel.C_70:
-                minimum_temperature = -70.0
+        if self._chamber_model == CTSChamberModel.C_40:
+            minimum_temperature = -40.0
+        elif self._chamber_model == CTSChamberModel.C_65:
+            minimum_temperature = -65.0
+        elif self._chamber_model == CTSChamberModel.C_70:
+            minimum_temperature = -70.0
+        else:
+            minimum_temperature = -40.0
 
         if value < minimum_temperature:
             raise CTSChamberCommandError(
