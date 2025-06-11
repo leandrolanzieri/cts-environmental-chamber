@@ -117,7 +117,7 @@ copyright = "2024, Deutsches Elektronen-Synchrotron, DESY"
 # If you don’t need the separation provided between version and release,
 # just set them both to the same value.
 try:
-    from cts_environmental_chamber import __version__ as version
+    from cts_chamber import __version__ as version
 except ImportError:
     version = ""
 

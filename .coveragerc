@@ -1,8 +1,7 @@
 # .coveragerc to control coverage.py
 [run]
 branch = True
-source = cg635_clock_generator
-# omit = bad_file.py
+source = cts_chamber
 
 [paths]
 source =

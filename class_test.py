@@ -1,9 +1,9 @@
-from src.cts_environmental_chamber import CTSEnvironmentalChamber
+from src.cts_chamber import CTSChamber
 import logging
 
 logging.basicConfig(level=logging.DEBUG)
 
-chamber = CTSEnvironmentalChamber(
+chamber = CTSChamber(
     serial_device='/dev/ttyUSB0',
 )
 actual, set_temp = chamber.get_temperature()

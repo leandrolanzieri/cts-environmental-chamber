@@ -1,45 +1,35 @@
-# SRS-CG635 Synthesized Clock Generator Interface
+# CTS Environmental Chamber Interface
 
-Interface with a Stanford Research Systems CG635 Synthesized Clock Generator.
+Interface with a CTS Environmental Chamber.
 
 ## Installation
 
 ```bash
-$ pip install cg635-clock-generator
+$ pip install cts-chamber
 ```
 
 ## Supported Features
 
-- Frequency control
-- Phase control
-- CMOS output levels and standards control
-- Q/*Q outputs levels and standards control
+- Temperature control
+- Humidity control
 - R232 communication
 
 ## Usage
 
 ```python
-from cg635_clock_generator import CG635ClockGenerator, CG635Communication
+from cts_chamber import CTSChamber
 
-clock_generator = CG635ClockGenerator(
-        communication_type=CG635Communication.RS232,
+chamber = CTSChamber(
         serial_device='/dev/ttyUSB0',
 )
 
-print(clock_generator.get_identification())
+chamber.set_temperature(30.0)
 
-FREQ = 10e6
-PHASE = 90.0
+current, set_point = chamber.get_temperature()
+print(f"Current temperture is {current} °C")
+print(f"Setpoint is {set_point} °C")
 
-clock_generator.set_frequency(FREQ)
-
-frequency = clock_generator.get_frequency()
-print(f"Frequency is {frequency} Hz")
-
-clock_generator.set_phase(PHASE)
-
-phase = clock_generator.get_phase()
-print(f"Phase is {phase} degrees")
+chamber.start()
 
 ```
 
@@ -66,8 +56,7 @@ Currently only the RS232 communication has been tested on the device.
 
 ## Documentation
 
-For more details of the module API, check the
-[online documentation](http://cg635-clock-generator-leandro-lanzieri-c9d5fa14e6af42e02aa27f45.pages.desy.de/).
+TBD
 
 ## Feeling like contributing?
 

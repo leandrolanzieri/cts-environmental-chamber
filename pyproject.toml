@@ -1,9 +1,45 @@
-[build-system]
-# AVOID CHANGING REQUIRES: IT WILL BE UPDATED BY PYSCAFFOLD!
-requires = ["setuptools>=46.1.0", "setuptools_scm[toml]>=5"]
-build-backend = "setuptools.build_meta"
+[project]
+name = "cts-chamber"
+version = "0.1.0"
+description = "Interface with a CTS Environmental Chamber"
+authors = [{ name = "Leandro Lanzieri", email = "leandro.lanzieri@desy.de" }]
+license = { file = "LICENSE.txt" }
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = [
+    "pyvisa",
+    "pyvisa-py",
+    "pyserial",
+]
+classifiers = ["Development Status :: 4 - Beta", "Programming Language :: Python"]
 
-[tool.setuptools_scm]
-# For smarter version schemes and other configuration options,
-# check out https://github.com/pypa/setuptools_scm
-version_scheme = "no-guess-dev"
+[project.urls]
+Source = "https://gitlab.desy.de/leandro.lanzieri/cts-chamber"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.5",
+    "pytest-cov>=5.0.0",
+    "ruff>=0.11.13",
+    # own fork until fixes are upstreamed
+    "pyvisa_mock@git+https://github.com/leandrolanzieri/pyvisa-mock.git@fixes",
+    "poethepoet>=0.30.0",
+]
+
+[tool.pytest.ini_options]
+addopts = "--cov cts_chamber --cov-report term-missing --verbose"
+norecursedirs = ["dist", "build", ".tox"]
+testpaths = ["tests"]
+
+[tool.poe.tasks]
+test = "pytest tests"
+lint = "ruff check src tests --fix"
+
+[tool.ruff]
+line-length = 100
+lint.select = ["E", "F", "I"]
+# E: pycodestyle errors, F: pyflakes, I: isort (import sorting)

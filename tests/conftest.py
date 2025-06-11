@@ -1,12 +1,12 @@
 import pytest
-from cg635_clock_generator_mocker import CG635ClockGeneratorMocker
+from cts_chamber_mocker import CTSChamberMocker
 from pyvisa import ResourceManager
 from pyvisa_mock.base.register import register_resource
 
-from cts_environmental_chamber import CG635ClockGenerator, CG635Communication
+from cts_chamber import CTSChamber
 
-RESOURCE_PATH = "MOCK0::mock1::INSTR"
-
+MOCK_RESOURCE_PATH = "MOCK0::mock1::INSTR"
+"VISA resource path for the mock CTS chamber."
 
 def pytest_addoption(parser):
     parser.addoption(
@@ -16,10 +16,10 @@ def pytest_addoption(parser):
 
 
 @pytest.fixture(scope="module")
-def mock_cg635_clock_generator():
-    mock_cg635_clock_generator = CG635ClockGeneratorMocker()
-    register_resource(RESOURCE_PATH, mock_cg635_clock_generator)
-    return mock_cg635_clock_generator
+def mock_cts_chamber():
+    mock_cts_chamber = CTSChamberMocker()
+    register_resource(MOCK_RESOURCE_PATH, mock_cts_chamber)
+    return mock_cts_chamber
 
 
 @pytest.fixture(scope="session")
@@ -36,17 +36,15 @@ def hil_serial_device(request):
 
 
 @pytest.fixture(scope="module")
-def cg635_clock_generator(mock_cg635_clock_generator, hil, hil_serial_device):
+def cts_chamber(mock_cts_chamber, hil, hil_serial_device):
     if hil:
-        clock_generator = CG635ClockGenerator(
-            communication_type=CG635Communication.RS232,
+        clock_generator = CTSChamber(
             serial_device=hil_serial_device,
         )
     else:
         resource_manager = ResourceManager(visa_library="@mock")
-        clock_generator = CG635ClockGenerator(
-            communication_type=CG635Communication.OTHER,
-            resource_path=RESOURCE_PATH,
+        clock_generator = CTSChamber(
+            resource_path=MOCK_RESOURCE_PATH,
             resource_manager=resource_manager,
         )
     return clock_generator

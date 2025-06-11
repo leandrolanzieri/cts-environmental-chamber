@@ -1,6 +1,6 @@
 # Contributing
 
-Welcome to `cg635-clock-generator` contributor\'s guide.
+Welcome to `cts-chamber` contributor\'s guide.
 
 This document focuses on getting any potential contributor familiarized
 with the development processes, but [other kinds of
@@ -21,9 +21,9 @@ terms of behavior guidelines.
 
 ## Issue Reports
 
-If you experience bugs or general issues with `cg635-clock-generator`,
+If you experience bugs or general issues with `cts-chamber`,
 please have a look on the [issue
-tracker](https://gitlab.desy.de/leandro.lanzieri/cg635-clock-generator/-/issues).
+tracker](https://gitlab.desy.de/leandro.lanzieri/cts-chamber/-/issues).
 If you don\'t see anything useful there, please feel free to fire an
 issue report.
 
@@ -40,11 +40,11 @@ cause of the issue.
 
 ## Documentation Improvements
 
-You can help improve `cg635-clock-generator` docs by making them more
+You can help improve `cts-chamber` docs by making them more
 readable and coherent, or by adding missing information and correcting
 mistakes.
 
-`cg635-clock-generator` documentation uses
+`cts-chamber` documentation uses
 [Sphinx](https://www.sphinx-doc.org/en/master/) as its main
 documentation compiler. This means that the docs are kept in the same
 repository as the project code, and that any documentation update is
@@ -71,7 +71,7 @@ and use Python\'s built-in web server for a preview in your web browser
 
 Before you work on any non-trivial code contribution it\'s best to first
 create a report in the [issue
-tracker](https://gitlab.desy.de/leandro.lanzieri/cg635-clock-generator/-/issues)
+tracker](https://gitlab.desy.de/leandro.lanzieri/cts-chamber/-/issues)
 to start a discussion on the subject. This often provides additional
 considerations and avoids unnecessary work.
 
@@ -89,8 +89,8 @@ easily be done via `venv`:
 
 1.  Clone this copy to your local disk:
 
-        $ git clone git@gitlab.desy.de:leandro.lanzieri/cg635-clock-generator.git
-        $ cd cg635-clock-generator
+        $ git clone git@gitlab.desy.de:leandro.lanzieri/cts-chamber.git
+        $ cd cts-chamber
 
 2.  You should run:
 
@@ -104,7 +104,7 @@ easily be done via `venv`:
         $ pip install pre-commit
         $ pre-commit install
 
-    `cg635-clock-generator` comes with a lot of hooks configured to
+    `cts-chamber` comes with a lot of hooks configured to
     automatically help the developer to check the code being written.
 
 ### Implement your changes
@@ -173,7 +173,7 @@ The following tips can be used when facing problems to build or test the
 package:
 
 1.  Make sure to fetch all the tags from the upstream
-    [repository](https://gitlab.desy.de/leandro.lanzieri/cg635-clock-generator).
+    [repository](https://gitlab.desy.de/leandro.lanzieri/cts-chamber).
     The command `git describe --abbrev=0 --tags` should return the
     version you are expecting. If you are trying to run CI scripts in a
     fork repository, make sure to push all the tags. You can also try to
