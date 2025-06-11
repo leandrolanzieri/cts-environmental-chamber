@@ -4,7 +4,7 @@ Module for the control of the CTS environmental chamber.
 
 import logging
 import re
-from typing import Optional
+from typing import Optional, Tuple
 
 import pyvisa
 import pyvisa.constants
@@ -208,7 +208,7 @@ class CTSChamber:
 
         return response[2:-2].decode("ascii")  # Exclude STX and ETX, and checksum
 
-    def _get_analog_channel(self, channel: int) -> tuple[float, float]:
+    def _get_analog_channel(self, channel: int) -> Tuple[float, float]:
         """
         Gets the current value and the set value of an analog channel from the CTS chamber.
 
@@ -294,7 +294,7 @@ class CTSChamber:
                 f"Invalid response format: {response}. Expected format: 'd'"
             )
 
-    def get_temperature(self) -> tuple[float, float]:
+    def get_temperature(self) -> Tuple[float, float]:
         """
         Gets the current temperature and set temperature from the CTS chamber.
 
@@ -307,7 +307,7 @@ class CTSChamber:
         """
         return self._get_analog_channel(0)
 
-    def get_humidity(self) -> tuple[float, float]:
+    def get_humidity(self) -> Tuple[float, float]:
         """
         Gets the current humidity and set humidity from the CTS chamber.
 
