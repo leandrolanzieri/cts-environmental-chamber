@@ -1,7 +1,6 @@
 import time
 
 import pytest
-
 from cts_chamber import (
     CTSChamber,
 )
