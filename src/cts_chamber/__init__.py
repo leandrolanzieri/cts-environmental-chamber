@@ -4,9 +4,11 @@ from .exceptions import (
     CTSChamberCommunicationError,
     CTSChamberOperationTimeoutError,
 )
+from .ramp_parameters import CTSChamberRampParameters
 from .state import CTSState, CTSStateError
 
 __all__ = [
     "CTSChamber", "CTSChamberCommandError", "CTSChamberCommunicationError",
-    "CTSChamberOperationTimeoutError", "CTSState", "CTSStateError"
+    "CTSChamberOperationTimeoutError", "CTSState", "CTSStateError",
+    "CTSChamberRampParameters"
 ]

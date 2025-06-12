@@ -15,6 +15,7 @@ from .exceptions import (
     CTSChamberCommunicationError,
 )
 from .state import CTSState, CTSStateError
+from .ramp_parameters import CTSChamberRampParameters
 
 __author__ = "Leandro Lanzieri"
 __copyright__ = "Deutsches Elektronen-Synchrotron, DESY"
@@ -69,6 +70,18 @@ class CTSChamber:
 
     DEFAULT_CHAMBER_MODEL = CTSChamberModel.C_40
     """Default model of the CTS environmental chamber."""
+
+    _ANALOG_CHANNEL_TEMPERATURE = 0
+    """Analog channel for temperature."""
+
+    _ANALOG_CHANNEL_HUMIDITY = 1
+    """Analog channel for humidity."""
+
+    _RAMP_CHANNEL_TEMPERATURE = 1
+    """Ramp channel for temperature."""
+
+    _RAMP_CHANNEL_HUMIDITY = 2
+    """Ramp channel for humidity."""
 
     def __init__(
         self,
@@ -305,7 +318,7 @@ class CTSChamber:
             CTSChamberCommandError: If the command fails or the response is invalid.
             CTSChamberCommunicationError: If there is an error in communication with the device.
         """
-        return self._get_analog_channel(0)
+        return self._get_analog_channel(self._ANALOG_CHANNEL_TEMPERATURE)
 
     def get_humidity(self) -> Tuple[float, float]:
         """
@@ -318,7 +331,7 @@ class CTSChamber:
             CTSChamberCommandError: If the command fails or the response is invalid.
             CTSChamberCommunicationError: If there is an error in communication with the device.
         """
-        return self._get_analog_channel(1)
+        return self._get_analog_channel(self._ANALOG_CHANNEL_HUMIDITY)
 
     def set_temperature(self, value: float) -> None:
         """
@@ -348,8 +361,7 @@ class CTSChamber:
         if value > 180.0:
             raise CTSChamberCommandError("Temperature must be less than or equal to 180.0")
 
-        self._set_analog_channel(0, value)
-
+        self._set_analog_channel(self._ANALOG_CHANNEL_TEMPERATURE, value)
 
     def set_humidity(self, value: float) -> None:
         """
@@ -365,7 +377,132 @@ class CTSChamber:
         if value < 0.0 or value > 98.0:
             raise CTSChamberCommandError("Humidity must be between 0.0 and 98.0")
 
-        self._set_analog_channel(1, value)
+        self._set_analog_channel(self._ANALOG_CHANNEL_HUMIDITY, value)
+
+    def _set_ramp(self, channel: int, up: bool, rate: Optional[float] = None) -> None:
+        """
+        Sets the ramp rate for a specific channel (temperature or humidity).
+
+        Args:
+            channel: The channel number to set the ramp rate for.
+                Either _RAMP_CHANNEL_TEMPERATURE or _RAMP_CHANNEL_HUMIDITY.
+            up: True if setting the ramp rate for increasing values, False for decreasing values.
+            rate: The ramp rate in K/min. If None, the maximum ramp rate will be used.
+
+        Raises:
+            CTSChamberCommandError: If the command fails or the response is invalid.
+            CTSChamberCommunicationError: If there is an error in communication with the device.
+        """
+        if channel not in (self._RAMP_CHANNEL_TEMPERATURE, self._RAMP_CHANNEL_HUMIDITY):
+            raise CTSChamberCommandError("Invalid channel for ramp setting.")
+
+        if rate is None:
+            rate = 999.9
+
+        message = "u" if up else "d"
+        message += f"{channel} "
+        message += f"{rate:05.1f}"
+
+        response = self._send_cmd(message)
+        pattern = r"u" if up else r"d"
+
+        if not re.match(pattern, response):
+            raise CTSChamberCommandError(f"Invalid response format: {response}.")
+
+    def ramp_to_temperature(
+        self,
+        target: float,
+        ramp_up_rate: Optional[float] = None,
+        ramp_down_rate: Optional[float] = None
+    ) -> None:
+        """
+        Ramps up or down to a target temperature on the CTS chamber using the specified ramp rates
+        If a rate is None, the chamber will use the maximum ramp rate.
+
+        Args:
+            target: The target temperature to ramp to in degrees Celsius.
+            ramp_up_rate: The rate (K/min) for ramping up (target > current).
+            ramp_down_rate: The rate (K/min) for ramping down (target < current).
+
+        Raises:
+            CTSChamberCommandError: If the command fails or the response is invalid.
+            CTSChamberCommunicationError: If there is an error in communication with the device.
+        """
+        # first, set the ramp rates
+        self._set_ramp(channel=self._RAMP_CHANNEL_TEMPERATURE, up=True, rate=ramp_up_rate)
+        self._set_ramp(channel=self._RAMP_CHANNEL_TEMPERATURE, up=False, rate=ramp_down_rate)
+
+        # then, set the target temperature
+        self._set_analog_channel(self._ANALOG_CHANNEL_TEMPERATURE, target)
+
+    def ramp_to_humidity(
+        self,
+        target: float,
+        ramp_up_rate: Optional[float] = None,
+        ramp_down_rate: Optional[float] = None
+    ) -> None:
+        # first, set the ramp rates
+        self._set_ramp(channel=self._RAMP_CHANNEL_HUMIDITY, up=True, rate=ramp_up_rate)
+        self._set_ramp(channel=self._RAMP_CHANNEL_HUMIDITY, up=False, rate=ramp_down_rate)
+
+        # then, set the target humidity
+        self._set_analog_channel(self._ANALOG_CHANNEL_HUMIDITY, target)
+
+    def _get_ramp_information(self, channel: int) -> CTSChamberRampParameters:
+        """
+        Gets the ramp information for the specified channel.
+
+        Args:
+            channel: The channel number to retrieve the ramp information. Either
+                _RAMP_CHANNEL_TEMPERATURE or _RAMP_CHANNEL_HUMIDITY.
+
+        Raises:
+            CTSChamberCommandError: If the command fails or the response is invalid.
+            CTSChamberCommunicationError: If there is an error in communication with the device.
+        """
+        if channel not in (self._RAMP_CHANNEL_TEMPERATURE, self._RAMP_CHANNEL_HUMIDITY):
+            raise CTSChamberCommandError("Invalid channel for ramp information.")
+
+        message = f"R{channel}"
+        response = self._send_cmd(message)
+        pattern = (
+            rf"^R{channel} "
+            r"(?P<ramp_active>[01])"
+            r"(?P<ramp_running>[01]) "
+            r"(?P<ramp_rate_up>(?:\d{4}|-\d{2})\.\d{2}) "
+            r"(?P<ramp_rate_down>(?:\d{4}|-\d{2})\.\d{2}) "
+            r"(?P<ramp_target>(?:\d{4}|-\d{2})\.\d{2})$"
+        )
+        if match := re.match(pattern, response):
+            return CTSChamberRampParameters(
+                ramp_active=bool(int(match.group("ramp_active"))),
+                ramp_running=bool(int(match.group("ramp_running"))),
+                ramp_rate_up=float(match.group("ramp_rate_up")),
+                ramp_rate_down=float(match.group("ramp_rate_down")),
+                ramp_target=float(match.group("ramp_target"))
+            )
+
+        raise CTSChamberCommandError(f"Invalid response format: {response}.")
+
+    def get_temperature_ramp_information(self) -> CTSChamberRampParameters:
+        """
+        Gets information about the ongoing temperature ramp operation.
+
+        Raises:
+            CTSChamberCommandError: If the command fails or the response is invalid.
+            CTSChamberCommunicationError: If there is an error in communication with the device.
+        """
+        return self._get_ramp_information(self._RAMP_CHANNEL_TEMPERATURE)
+
+    def get_humidity_ramp_information(self) -> CTSChamberRampParameters:
+        """
+        Gets information about the ongoing humidity ramp operation.
+
+        Raises:
+            CTSChamberCommandError: If the command fails or the response is invalid.
+            CTSChamberCommunicationError: If there is an error in communication with the device.
+        """
+        return self._get_ramp_information(self._RAMP_CHANNEL_HUMIDITY)
 
     def get_state(self) -> CTSState:
         """
