@@ -1,8 +1,9 @@
 import pytest
-from cts_chamber import CTSChamber
 from cts_chamber_mocker import CTSChamberMocker
 from pyvisa import ResourceManager
 from pyvisa_mock.base.register import register_resource
+
+from cts_chamber import CTSChamber
 
 MOCK_RESOURCE_PATH = "MOCK0::mock1::INSTR"
 "VISA resource path for the mock CTS chamber."

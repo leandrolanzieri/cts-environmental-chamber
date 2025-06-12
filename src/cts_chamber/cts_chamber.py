@@ -14,8 +14,8 @@ from .exceptions import (
     CTSChamberCommandError,
     CTSChamberCommunicationError,
 )
-from .state import CTSState, CTSStateError
 from .ramp_parameters import CTSChamberRampParameters
+from .state import CTSState, CTSStateError
 
 __author__ = "Leandro Lanzieri"
 __copyright__ = "Deutsches Elektronen-Synchrotron, DESY"

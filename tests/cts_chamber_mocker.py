@@ -223,7 +223,7 @@ class CTSChamberMocker(BaseMocker):
         # Ramp is active if ramp rate is set and current != setpoint
         ramp_active = (self._temp_ramp_up > 0 or self._temp_ramp_down > 0) \
             and (self._temperature_current != self._temperature_setpoint)
-        response = f"R1 "
+        response = "R1 "
         response += ("1" if ramp_active else "0")  # ramp_active
         response += ("1" if ramp_active else "0")  # ramp_running
         response += f" {self._temp_ramp_up:07.2f} {self._temp_ramp_down:07.2f} "
@@ -240,7 +240,7 @@ class CTSChamberMocker(BaseMocker):
         """
         ramp_active = (self._humidity_ramp_up > 0 or self._humidity_ramp_down > 0) \
             and (self._humidity_current != self._humidity_setpoint)
-        response = f"R2 "
+        response = "R2 "
         response += ("1" if ramp_active else "0")  # ramp_active
         response += ("1" if ramp_active else "0")  # ramp_running
         response += f" {self._humidity_ramp_up:07.2f} {self._humidity_ramp_down:07.2f} "
