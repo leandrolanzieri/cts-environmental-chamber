@@ -30,8 +30,8 @@ class CTSChamber:
 
     Args:
         serial_device (Optional[str]): The serial device to use for communication, in case RS-232
-        or USB (via an adapter) is used. Cannot be used together with resource_path. Default is
-        None.
+            or USB (via an adapter) is used. Cannot be used together with resource_path. Default is
+            None.
         resource_path (Optional[str]): The resource path to use for communication. Cannot be used
             together with serial_device. Default is None.
         resource_manager (pyvisa.Optional[ResourceManager]): The resource manager to use for
