@@ -1,5 +1,8 @@
 # Changelog
 
+## Version 0.1.3
+- Add documentation
+
 ## Version 0.1.2
 - Fix License
 
