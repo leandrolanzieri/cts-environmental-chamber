@@ -47,26 +47,26 @@ class CTSChamber:
         CTSChamberCommunicationError: If the connection to the device cannot be established.
     """
 
-    RS232_BAUDRATE = 19200
-    """Baud rate for the RS232 communication."""
-
-    RS323_BITS = 8
-    """Number of bits for the RS232 communication."""
-
-    RS232_STOP_BITS = pyvisa.constants.StopBits.one
-    """Number of stop bits for the RS232 communication."""
-
-    RS232_PARITY = pyvisa.constants.Parity.odd
-    """Parity for the RS232 communication."""
-
-    RS232_FLOW_CONTROL = pyvisa.constants.ControlFlow.none
-    """Flow control for the RS232 communication."""
-
     DEFAULT_ASCII_PROTOCOL_ADDRESS = 0x81
     """Default ASCII protocol address for the device."""
 
     DEFAULT_COMMUNICATION_TIMEOUT = 1000
     """Default communication timeout in milliseconds."""
+
+    _RS232_BAUDRATE = 19200
+    """Baud rate for the RS232 communication."""
+
+    _RS323_BITS = 8
+    """Number of bits for the RS232 communication."""
+
+    _RS232_STOP_BITS = pyvisa.constants.StopBits.one
+    """Number of stop bits for the RS232 communication."""
+
+    _RS232_PARITY = pyvisa.constants.Parity.odd
+    """Parity for the RS232 communication."""
+
+    _RS232_FLOW_CONTROL = pyvisa.constants.ControlFlow.none
+    """Flow control for the RS232 communication."""
 
     DEFAULT_CHAMBER_MODEL = CTSChamberModel.C_40
     """Default model of the CTS environmental chamber."""
@@ -129,11 +129,11 @@ class CTSChamber:
             )
 
         self._resource.timeout = self._communication_timeout
-        self._resource.baud_rate = self.RS232_BAUDRATE
-        self._resource.data_bits = self.RS323_BITS
-        self._resource.stop_bits = self.RS232_STOP_BITS
-        self._resource.parity = self.RS232_PARITY
-        self._resource.flow_control = self.RS232_FLOW_CONTROL
+        self._resource.baud_rate = self._RS232_BAUDRATE
+        self._resource.data_bits = self._RS323_BITS
+        self._resource.stop_bits = self._RS232_STOP_BITS
+        self._resource.parity = self._RS232_PARITY
+        self._resource.flow_control = self._RS232_FLOW_CONTROL
         self._resource.read_termination = chr(0x03)  # ETX (End of Text)
 
     def _prepare_frame(self, data: str) -> bytes:
