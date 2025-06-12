@@ -122,7 +122,6 @@ publish:
     # Needs a PYPI_TOKEN protected variable to be configured for `v*` tags, see:
     # https://docs.gitlab.com/ee/ci/variables/#add-a-cicd-variable-to-a-project
     # https://docs.gitlab.com/ee/user/project/protected_tags.html
-    UV_PUBLISH_URL: https://pypi.org/simple/
     UV_PUBLISH_TOKEN: $PYPI_TOKEN
   script:
     - uv publish
