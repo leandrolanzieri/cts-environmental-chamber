@@ -1,7 +1,7 @@
 [project]
 name = "cts-chamber"
 dynamic = ["version"]
-description = "Interface with a CTS Environmental Chamber"
+description = "Control Interface for CTS Environmental Chambers"
 authors = [{ name = "Leandro Lanzieri", email = "leandro.lanzieri@desy.de" }]
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE.txt"]
@@ -38,6 +38,9 @@ dev = [
     "pyvisa_mock@git+https://github.com/leandrolanzieri/pyvisa-mock.git@fixes",
     "poethepoet>=0.30.0",
     "pre-commit>=3.4.0",
+    "myst-parser[linkify]",
+    "sphinx>=3.2.1",
+    "sphinx_rtd_theme",
 ]
 
 [tool.pytest.ini_options]
@@ -50,6 +53,7 @@ test = "pytest tests"
 test_hil = "pytest tests --hil"
 lint = "ruff check src tests --fix"
 pre_commit = "pre-commit run --all-files --show-diff-on-failure"
+docs = "sphinx-build --color -b html -d docs/_build/doctrees docs docs/_build/html"
 
 [tool.ruff]
 line-length = 100
