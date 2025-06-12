@@ -56,7 +56,7 @@ Currently only the RS232 communication has been tested on the device.
 
 ## Documentation
 
-TBD
+Check out the API documentation of the module [here](https://cts-chamber-8923d6.pages.desy.de/).
 
 ## Feeling like contributing?
 
