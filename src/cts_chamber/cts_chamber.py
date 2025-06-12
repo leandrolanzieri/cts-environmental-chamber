@@ -618,5 +618,22 @@ class CTSChamber:
         except Exception as e:
             _LOGGER.exception(f"Error closing resource: {e}")
 
+    def send_command(self, command: str) -> str:
+        """
+        Sends a command to the CTS chamber and returns the response. The command should be an ASCII
+        string, which will be encoded to bytes before sending.
+
+        Args:
+            command: The command to send to the chamber.
+
+        Returns:
+            The response from the chamber.
+
+        Raises:
+            CTSChamberCommandError: If the command fails or the response is invalid.
+            CTSChamberCommunicationError: If there is an error in communication with the device.
+        """
+        return self._send_cmd(command)
+
     def __del__(self):
         self.close()
