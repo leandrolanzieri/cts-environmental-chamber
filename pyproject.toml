@@ -5,7 +5,7 @@ description = "Interface with a CTS Environmental Chamber"
 authors = [{ name = "Leandro Lanzieri", email = "leandro.lanzieri@desy.de" }]
 license = { file = "LICENSE.txt" }
 readme = "README.md"
-requires-python = ">=3.8"
+requires-python = ">=3.10"
 dependencies = [
     "pyvisa",
     "pyvisa-py",
