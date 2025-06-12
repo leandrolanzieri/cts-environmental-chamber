@@ -60,37 +60,55 @@ build:
 .test_script: &test_script
   dependencies: [build]
   script:
-    - uv run poe test
+    - uv run poe test --junit-xml=$TEST_PYTHON_VERSION_junit.xml
     - uv cache prune --ci
+  artifacts:
+    when: always
+    paths:
+      - $TEST_PYTHON_VERSION_junit.xml
+    reports:
+      junit: $TEST_PYTHON_VERSION_junit.xml
 
 py38:
   stage: test
-  image: "ghcr.io/astral-sh/uv:$UV_VERSION-python3.8-$BASE_LAYER"
+  variables:
+    TEST_PYTHON_VERSION: "3.8"
+  image: "ghcr.io/astral-sh/uv:$UV_VERSION-python$TEST_PYTHON_VERSION-$BASE_LAYER"
   <<: *test_script
 
 py39:
   stage: test
-  image: "ghcr.io/astral-sh/uv:$UV_VERSION-python3.9-$BASE_LAYER"
+  variables:
+    TEST_PYTHON_VERSION: "3.9"
+  image: "ghcr.io/astral-sh/uv:$UV_VERSION-python$TEST_PYTHON_VERSION-$BASE_LAYER"
   <<: *test_script
 
 py310:
   stage: test
-  image: "ghcr.io/astral-sh/uv:$UV_VERSION-python3.10-$BASE_LAYER"
+  variables:
+    TEST_PYTHON_VERSION: "3.10"
+  image: "ghcr.io/astral-sh/uv:$UV_VERSION-python$TEST_PYTHON_VERSION-$BASE_LAYER"
   <<: *test_script
 
 py311:
   stage: test
-  image: "ghcr.io/astral-sh/uv:$UV_VERSION-python3.11-$BASE_LAYER"
+  variables:
+    TEST_PYTHON_VERSION: "3.11"
+  image: "ghcr.io/astral-sh/uv:$UV_VERSION-python$TEST_PYTHON_VERSION-$BASE_LAYER"
   <<: *test_script
 
 py312:
   stage: test
-  image: "ghcr.io/astral-sh/uv:$UV_VERSION-python3.12-$BASE_LAYER"
+  variables:
+    TEST_PYTHON_VERSION: "3.12"
+  image: "ghcr.io/astral-sh/uv:$UV_VERSION-python$TEST_PYTHON_VERSION-$BASE_LAYER"
   <<: *test_script
 
 py313:
   stage: test
-  image: "ghcr.io/astral-sh/uv:$UV_VERSION-python3.13-$BASE_LAYER"
+  variables:
+    TEST_PYTHON_VERSION: "3.13"
+  image: "ghcr.io/astral-sh/uv:$UV_VERSION-python$TEST_PYTHON_VERSION-$BASE_LAYER"
   <<: *test_script
 
 static_tests:
