@@ -3,7 +3,8 @@ name = "cts-chamber"
 dynamic = ["version"]
 description = "Interface with a CTS Environmental Chamber"
 authors = [{ name = "Leandro Lanzieri", email = "leandro.lanzieri@desy.de" }]
-license = { file = "LICENSE.txt" }
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE.txt"]
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
