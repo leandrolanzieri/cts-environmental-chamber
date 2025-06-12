@@ -44,6 +44,18 @@ class CTSChamberMocker(BaseMocker):
         self._paused = False
         "Flag indicating if the chamber is paused."
 
+        self._temp_ramp_up = 0.0
+        """The ramp-up rate for temperature in K/min."""
+
+        self._temp_ramp_down = 0.0
+        """The ramp-down rate for temperature in K/min."""
+
+        self._humidity_ramp_up = 0.0
+        """The ramp-up rate for humidity in K/min."""
+
+        self._humidity_ramp_down = 0.0
+        """The ramp-down rate for humidity in K/min."""
+
     def set_current_temperature(self, temperature: float) -> None:
         """
         Set the current temperature of the chamber.
@@ -140,15 +152,110 @@ class CTSChamberMocker(BaseMocker):
         response = "s3"
         return self._create_frame(response)
 
+    @scpi_raw_regex(r"u1 (?P<rate>.*)")
+    def _set_temp_ramp_up(self, rate: str) -> bytearray:
+        """
+        Set the temperature ramp-up rate.
+
+        Args:
+            rate: The ramp-up rate in K/min.
+
+        Returns:
+            A bytearray response indicating the success of the operation.
+        """
+        self._temp_ramp_up = float(rate)
+        response = "u1"
+        return self._create_frame(response)
+
+    @scpi_raw_regex(r"d1 (?P<rate>.*)")
+    def _set_temp_ramp_down(self, rate: str) -> bytearray:
+        """
+        Set the temperature ramp-down rate.
+
+        Args:
+            rate: The ramp-down rate in K/min.
+
+        Returns:
+            A bytearray response indicating the success of the operation.
+        """
+        self._temp_ramp_down = float(rate)
+        response = "d1"
+        return self._create_frame(response)
+
+    @scpi_raw_regex(r"u2 (?P<rate>.*)")
+    def _set_humidity_ramp_up(self, rate: str) -> bytearray:
+        """
+        Set the humidity ramp-up rate.
+
+        Args:
+            rate: The ramp-up rate in K/min.
+
+        Returns:
+            A bytearray response indicating the success of the operation.
+        """
+        self._humidity_ramp_up = float(rate)
+        response = "u2"
+        return self._create_frame(response)
+
+    @scpi_raw_regex(r"d2 (?P<rate>.*)")
+    def _set_humidity_ramp_down(self, rate: str) -> bytearray:
+        """
+        Set the humidity ramp-down rate.
+
+        Args:
+            rate: The ramp-down rate in K/min.
+
+        Returns:
+            A bytearray response indicating the success of the operation.
+        """
+        self._humidity_ramp_down = float(rate)
+        response = "d2"
+        return self._create_frame(response)
+
+    @scpi_raw_regex(r"R1")
+    def _get_temp_ramp_info(self) -> bytearray:
+        """
+        Get the temperature ramp information.
+
+        Returns:
+            A bytearray response containing the temperature ramp information.
+        """
+        # Ramp is active if ramp rate is set and current != setpoint
+        ramp_active = (self._temp_ramp_up > 0 or self._temp_ramp_down > 0) \
+            and (self._temperature_current != self._temperature_setpoint)
+        response = f"R1 "
+        response += ("1" if ramp_active else "0")  # ramp_active
+        response += ("1" if ramp_active else "0")  # ramp_running
+        response += f" {self._temp_ramp_up:07.2f} {self._temp_ramp_down:07.2f} "
+        response += f"{self._temperature_setpoint:07.2f}"
+        return self._create_frame(response)
+
+    @scpi_raw_regex(r"R2")
+    def _get_humidity_ramp_info(self) -> bytearray:
+        """
+        Get the humidity ramp information.
+
+        Returns:
+            A bytearray response containing the humidity ramp information.
+        """
+        ramp_active = (self._humidity_ramp_up > 0 or self._humidity_ramp_down > 0) \
+            and (self._humidity_current != self._humidity_setpoint)
+        response = f"R2 "
+        response += ("1" if ramp_active else "0")  # ramp_active
+        response += ("1" if ramp_active else "0")  # ramp_running
+        response += f" {self._humidity_ramp_up:07.2f} {self._humidity_ramp_down:07.2f} "
+        response += f"{self._humidity_setpoint:07.2f}"
+        return self._create_frame(response)
+
     def _humidity_active(self) -> bool:
         """
-        Check if the humidity control is active.
+        Check if humidity control is active.
 
         Returns:
             True if humidity control is active, False otherwise.
         """
-        return self._running and not self._paused \
-            and self._humidity_setpoint != self._humidity_current
+        return self._humidity_ramp_up > 0 or self._humidity_ramp_down > 0 or \
+               self._humidity_current != self._humidity_setpoint
 
     @scpi_raw_regex(r"S")
     def _get_state(self) -> bytearray:
