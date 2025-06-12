@@ -9,13 +9,13 @@ from typing import Optional, Tuple
 import pyvisa
 import pyvisa.constants
 
-from .constants import CTSChamberModel
-from .exceptions import (
+from ._constants import CTSChamberModel
+from ._exceptions import (
     CTSChamberCommandError,
     CTSChamberCommunicationError,
 )
-from .ramp_parameters import CTSChamberRampParameters
-from .state import CTSState, CTSStateError
+from ._ramp_parameters import CTSChamberRampParameters
+from ._state import CTSState, CTSStateError
 
 __author__ = "Leandro Lanzieri"
 __copyright__ = "Deutsches Elektronen-Synchrotron, DESY"
