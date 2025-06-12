@@ -52,7 +52,6 @@ testpaths = ["tests"]
 test = "pytest tests"
 test_hil = "pytest tests --hil"
 lint = "ruff check src tests --fix"
-pre_commit = "pre-commit run --all-files --show-diff-on-failure"
 docs = "sphinx-build --color -b html -d docs/_build/doctrees docs docs/_build/html"
 
 [tool.ruff]
