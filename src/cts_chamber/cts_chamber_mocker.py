@@ -1,5 +1,37 @@
 """
 Mocker for the control of a CTS environmental chamber.
+
+To use this mocker, make sure you install the 'mock' extra in your project:
+
+.. code-block:: bash
+
+    pip install cts-chamber[mock]
+
+This mocker simulates the behavior of a CTS environmental chamber, allowing you to set and get
+temperature and humidity setpoints, control the running state, and manage ramp rates for both
+temperature and humidity. It is designed to be used in testing environments where you need to
+simulate the chamber's behavior without requiring actual hardware.
+
+The mocker can be accessed via PyVISA by using a resource manager with the mock library:
+
+.. code-block:: python
+
+    from pyvisa import ResourceManager
+    from pyvisa_mock.base.register import register_resource
+    from cts_chamber.cts_chamber_mocker import CTSChamberMocker
+    from cts_chamber import CTSChamber
+
+    resource_manager = ResourceManager(visa_library="@mock")
+
+    mock_resource_path = "MOCK0::mock1::INSTR"
+    cts_mocker = CTSChamberMocker()
+    register_resource(mock_resource_path, cts_mocker)
+
+    cts_chamber = CTSChamber(
+        resource_path=mock_resource_path,
+        resource_manager=resource_manager,
+    )
+
 """
 
 import logging
@@ -18,7 +50,7 @@ class CTSChamberMocker(BaseMocker):
     A mocker for a CTS environmental chamber.
     """
 
-    LINE_TERMINATION = None
+    _LINE_TERMINATION = None
     """The line termination character for the mocker."""
 
     def __init__(
@@ -26,47 +58,35 @@ class CTSChamberMocker(BaseMocker):
         call_delay: float = 0.0,
     ):
         super().__init__(call_delay=call_delay)
-        self._temperature_current = 25.0
+        self.temperature_current: float = 25.0
         "The current temperature in degrees Celsius."
 
-        self._temperature_setpoint = 25.0
+        self.temperature_setpoint: float = 25.0
         "The setpoint temperature in degrees Celsius."
 
-        self._humidity_current = 50.0
+        self.humidity_current: float = 50.0
         "The current humidity in percent."
 
-        self._humidity_setpoint = 50.0
+        self.humidity_setpoint: float = 50.0
         "The setpoint humidity in percent."
 
-        self._running = False
+        self.running: bool = False
         "Flag indicating if the chamber is running."
 
-        self._paused = False
+        self.paused: bool = False
         "Flag indicating if the chamber is paused."
 
-        self._temp_ramp_up = 0.0
-        """The ramp-up rate for temperature in K/min."""
+        self.temperature_ramp_up: float = 0.0
+        "The ramp-up rate for temperature in K/min."
 
-        self._temp_ramp_down = 0.0
-        """The ramp-down rate for temperature in K/min."""
+        self.temperature_ramp_down: float = 0.0
+        "The ramp-down rate for temperature in K/min."
 
-        self._humidity_ramp_up = 0.0
-        """The ramp-up rate for humidity in K/min."""
+        self.humidity_ramp_up: float = 0.0
+        "The ramp-up rate for humidity in K/min."
 
-        self._humidity_ramp_down = 0.0
-        """The ramp-down rate for humidity in K/min."""
-
-    def set_current_temperature(self, temperature: float) -> None:
-        """
-        Set the current temperature of the chamber.
-        """
-        self._temperature_current = temperature
-
-    def set_current_humidity(self, humidity: float) -> None:
-        """
-        Set the current humidity of the chamber.
-        """
-        self._humidity_current = humidity
+        self.humidity_ramp_down: float = 0.0
+        "The ramp-down rate for humidity in K/min."
 
     def _format_float(self, value: float) -> str:
         """
@@ -82,7 +102,7 @@ class CTSChamberMocker(BaseMocker):
         _value = float(value)
         if _value < -40.0 or _value > 180.0:
             raise ValueError(f"Temperature setpoint {_value} out of range (-40 to 180 °C)")
-        self._temperature_setpoint = _value
+        self.temperature_setpoint = _value
 
         response = "a"
         return self._create_frame(response)
@@ -95,7 +115,7 @@ class CTSChamberMocker(BaseMocker):
         _value = float(value)
         if _value < 0.0 or _value > 100.0:
             raise ValueError(f"Humidity setpoint {_value} out of range (0 to 100 %)")
-        self._humidity_setpoint = _value
+        self.humidity_setpoint = _value
 
         response = "a"
         return self._create_frame(response)
@@ -106,8 +126,8 @@ class CTSChamberMocker(BaseMocker):
         Get the current temperature of the chamber.
         """
         response = "A0 "
-        response += self._format_float(self._temperature_current) + " "
-        response += self._format_float(self._temperature_setpoint)
+        response += self._format_float(self.temperature_current) + " "
+        response += self._format_float(self.temperature_setpoint)
 
         return self._create_frame(response)
 
@@ -117,8 +137,8 @@ class CTSChamberMocker(BaseMocker):
         Get the current humidity of the chamber.
         """
         response = "A1 "
-        response += self._format_float(self._humidity_current) + " "
-        response += self._format_float(self._humidity_setpoint)
+        response += self._format_float(self.humidity_current) + " "
+        response += self._format_float(self.humidity_setpoint)
 
         return self._create_frame(response)
 
@@ -133,7 +153,7 @@ class CTSChamberMocker(BaseMocker):
         Returns:
             A bytearray response indicating the success of the operation.
         """
-        self._running = value == "1"
+        self.running = value == "1"
         response = "s1"
         return self._create_frame(response)
 
@@ -148,7 +168,7 @@ class CTSChamberMocker(BaseMocker):
         Returns:
             A bytearray response indicating the success of the operation.
         """
-        self._paused = value == "1"
+        self.paused = value == "1"
         response = "s3"
         return self._create_frame(response)
 
@@ -163,7 +183,7 @@ class CTSChamberMocker(BaseMocker):
         Returns:
             A bytearray response indicating the success of the operation.
         """
-        self._temp_ramp_up = float(rate)
+        self.temperature_ramp_up = float(rate)
         response = "u1"
         return self._create_frame(response)
 
@@ -178,7 +198,7 @@ class CTSChamberMocker(BaseMocker):
         Returns:
             A bytearray response indicating the success of the operation.
         """
-        self._temp_ramp_down = float(rate)
+        self.temperature_ramp_down = float(rate)
         response = "d1"
         return self._create_frame(response)
 
@@ -193,7 +213,7 @@ class CTSChamberMocker(BaseMocker):
         Returns:
             A bytearray response indicating the success of the operation.
         """
-        self._humidity_ramp_up = float(rate)
+        self.humidity_ramp_up = float(rate)
         response = "u2"
         return self._create_frame(response)
 
@@ -208,7 +228,7 @@ class CTSChamberMocker(BaseMocker):
         Returns:
             A bytearray response indicating the success of the operation.
         """
-        self._humidity_ramp_down = float(rate)
+        self.humidity_ramp_down = float(rate)
         response = "d2"
         return self._create_frame(response)
 
@@ -221,13 +241,13 @@ class CTSChamberMocker(BaseMocker):
             A bytearray response containing the temperature ramp information.
         """
         # Ramp is active if ramp rate is set and current != setpoint
-        ramp_active = (self._temp_ramp_up > 0 or self._temp_ramp_down > 0) \
-            and (self._temperature_current != self._temperature_setpoint)
+        ramp_active = (self.temperature_ramp_up > 0 or self.temperature_ramp_down > 0) \
+            and (self.temperature_current != self.temperature_setpoint)
         response = "R1 "
         response += ("1" if ramp_active else "0")  # ramp_active
         response += ("1" if ramp_active else "0")  # ramp_running
-        response += f" {self._temp_ramp_up:07.2f} {self._temp_ramp_down:07.2f} "
-        response += f"{self._temperature_setpoint:07.2f}"
+        response += f" {self.temperature_ramp_up:07.2f} {self.temperature_ramp_down:07.2f} "
+        response += f"{self.temperature_setpoint:07.2f}"
         return self._create_frame(response)
 
     @scpi_raw_regex(r"R2")
@@ -238,13 +258,13 @@ class CTSChamberMocker(BaseMocker):
         Returns:
             A bytearray response containing the humidity ramp information.
         """
-        ramp_active = (self._humidity_ramp_up > 0 or self._humidity_ramp_down > 0) \
-            and (self._humidity_current != self._humidity_setpoint)
+        ramp_active = (self.humidity_ramp_up > 0 or self.humidity_ramp_down > 0) \
+            and (self.humidity_current != self.humidity_setpoint)
         response = "R2 "
         response += ("1" if ramp_active else "0")  # ramp_active
         response += ("1" if ramp_active else "0")  # ramp_running
-        response += f" {self._humidity_ramp_up:07.2f} {self._humidity_ramp_down:07.2f} "
-        response += f"{self._humidity_setpoint:07.2f}"
+        response += f" {self.humidity_ramp_up:07.2f} {self.humidity_ramp_down:07.2f} "
+        response += f"{self.humidity_setpoint:07.2f}"
         return self._create_frame(response)
 
     def _humidity_active(self) -> bool:
@@ -254,8 +274,8 @@ class CTSChamberMocker(BaseMocker):
         Returns:
             True if humidity control is active, False otherwise.
         """
-        return self._humidity_ramp_up > 0 or self._humidity_ramp_down > 0 or \
-               self._humidity_current != self._humidity_setpoint
+        return self.humidity_ramp_up > 0 or self.humidity_ramp_down > 0 or \
+               self.humidity_current != self.humidity_setpoint
 
     @scpi_raw_regex(r"S")
     def _get_state(self) -> bytearray:
@@ -266,9 +286,9 @@ class CTSChamberMocker(BaseMocker):
             A bytearray response containing the current state.
         """
         response = "S"
-        response += "1" if self._running else "0"
+        response += "1" if self.running else "0"
         response += "0" #error
-        response += "1" if not self._paused else "0"
+        response += "1" if not self.paused else "0"
         response += "1" if self._humidity_active() else "0"
         response += "0" # dew_gt_7
         response += "0" # dew_lt_7

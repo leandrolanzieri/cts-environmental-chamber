@@ -1,9 +1,9 @@
 import pytest
-from cts_chamber_mocker import CTSChamberMocker
 from pyvisa import ResourceManager
 from pyvisa_mock.base.register import register_resource
 
 from cts_chamber import CTSChamber
+from cts_chamber.cts_chamber_mocker import CTSChamberMocker
 
 MOCK_RESOURCE_PATH = "MOCK0::mock1::INSTR"
 "VISA resource path for the mock CTS chamber."
@@ -38,13 +38,13 @@ def hil_serial_device(request):
 @pytest.fixture(scope="module")
 def cts_chamber(mock_cts_chamber, hil, hil_serial_device):
     if hil:
-        clock_generator = CTSChamber(
+        cts_chamber = CTSChamber(
             serial_device=hil_serial_device,
         )
     else:
         resource_manager = ResourceManager(visa_library="@mock")
-        clock_generator = CTSChamber(
+        cts_chamber = CTSChamber(
             resource_path=MOCK_RESOURCE_PATH,
             resource_manager=resource_manager,
         )
-    return clock_generator
+    return cts_chamber

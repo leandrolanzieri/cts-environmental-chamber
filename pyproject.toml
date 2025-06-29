@@ -18,12 +18,21 @@ classifiers = ["Development Status :: 4 - Beta", "Programming Language :: Python
 Source = "https://gitlab.desy.de/leandro.lanzieri/cts-chamber"
 Documentation = "https://cts-chamber-8923d6.pages.desy.de"
 
+[project.optional-dependencies]
+mock = [
+    # own fork until fixes are upstreamed
+    "pyvisa_mock@git+https://github.com/leandrolanzieri/pyvisa-mock.git@fixes",
+]
+
 [build-system]
 requires = ["hatchling", "uv-dynamic-versioning"]
 build-backend = "hatchling.build"
 
 [tool.hatch.version]
 source = "uv-dynamic-versioning"
+
+[tool.hatch.metadata]
+allow-direct-references = true
 
 [tool.uv-dynamic-versioning]
 vcs = "git"

@@ -2,9 +2,8 @@ import time
 
 import pytest
 
-from cts_chamber import (
-    CTSChamber,
-)
+from cts_chamber import CTSChamber
+from cts_chamber.cts_chamber_mocker import CTSChamberMocker
 
 
 def test_temperature_setpoint(cts_chamber: CTSChamber):
@@ -20,12 +19,12 @@ def test_temperature_setpoint(cts_chamber: CTSChamber):
 @pytest.mark.skipif(
     "config.getvalue('hil')", reason="Not valid for hardware-in-the-loop"
 )
-def test_temperature(cts_chamber: CTSChamber, mock_cts_chamber):
+def test_temperature(cts_chamber: CTSChamber, mock_cts_chamber: CTSChamberMocker):
     SETPOINT = 25.0
     CURRENT = 20.0
 
     cts_chamber.set_temperature(SETPOINT)
-    mock_cts_chamber.set_current_temperature(CURRENT)
+    mock_cts_chamber.temperature_current = CURRENT
 
     current, setpoint = cts_chamber.get_temperature()
 
@@ -58,12 +57,12 @@ def test_humidity_setpoint(cts_chamber: CTSChamber):
 @pytest.mark.skipif(
     "config.getvalue('hil')", reason="Not valid for hardware-in-the-loop"
 )
-def test_humidity(cts_chamber: CTSChamber, mock_cts_chamber):
+def test_humidity(cts_chamber: CTSChamber, mock_cts_chamber: CTSChamberMocker):
     SETPOINT = 60.0
     CURRENT = 45.0
 
     cts_chamber.set_humidity(SETPOINT)
-    mock_cts_chamber.set_current_humidity(CURRENT)
+    mock_cts_chamber.humidity_current = CURRENT
 
     current, setpoint = cts_chamber.get_humidity()
 
@@ -72,14 +71,14 @@ def test_humidity(cts_chamber: CTSChamber, mock_cts_chamber):
     assert current == CURRENT
     assert setpoint == SETPOINT
 
-def test_temperature_ramp_up(cts_chamber: CTSChamber, mock_cts_chamber):
+def test_temperature_ramp_up(cts_chamber: CTSChamber, mock_cts_chamber: CTSChamberMocker):
     CURRENT = 20.0
     SETPOINT = 40.0
     RAMP_UP = 2.0
     RAMP_DOWN = 1.0
 
     # Set initial temperature below setpoint
-    mock_cts_chamber.set_current_temperature(CURRENT)
+    mock_cts_chamber.temperature_current = CURRENT
 
     cts_chamber.set_temperature(SETPOINT)
     cts_chamber.ramp_to_temperature(SETPOINT, ramp_up_rate=RAMP_UP, ramp_down_rate=RAMP_DOWN)
@@ -92,14 +91,14 @@ def test_temperature_ramp_up(cts_chamber: CTSChamber, mock_cts_chamber):
     assert ramp_info.ramp_rate_down == RAMP_DOWN
     assert ramp_info.ramp_target == SETPOINT
 
-def test_temperature_ramp_down(cts_chamber: CTSChamber, mock_cts_chamber):
+def test_temperature_ramp_down(cts_chamber: CTSChamber, mock_cts_chamber: CTSChamberMocker):
     CURRENT = 30.0
     SETPOINT = 10.0
     RAMP_UP = 2.0
     RAMP_DOWN = 1.5
 
     # Set initial temperature above setpoint
-    mock_cts_chamber.set_current_temperature(CURRENT)
+    mock_cts_chamber.temperature_current = CURRENT
 
     cts_chamber.set_temperature(SETPOINT)
     cts_chamber.ramp_to_temperature(SETPOINT, ramp_up_rate=RAMP_UP, ramp_down_rate=RAMP_DOWN)
@@ -112,14 +111,14 @@ def test_temperature_ramp_down(cts_chamber: CTSChamber, mock_cts_chamber):
     assert ramp_info.ramp_rate_down == RAMP_DOWN
     assert ramp_info.ramp_target == SETPOINT
 
-def test_humidity_ramp_up(cts_chamber: CTSChamber, mock_cts_chamber):
+def test_humidity_ramp_up(cts_chamber: CTSChamber, mock_cts_chamber: CTSChamberMocker):
     CURRENT = 40.0
     SETPOINT = 60.0
     RAMP_UP = 3.0
     RAMP_DOWN = 1.0
 
     # Set initial humidity below setpoint
-    mock_cts_chamber.set_current_humidity(CURRENT)
+    mock_cts_chamber.humidity_current = CURRENT
 
     cts_chamber.set_humidity(SETPOINT)
     cts_chamber.ramp_to_humidity(SETPOINT, ramp_up_rate=RAMP_UP, ramp_down_rate=RAMP_DOWN)
@@ -132,14 +131,14 @@ def test_humidity_ramp_up(cts_chamber: CTSChamber, mock_cts_chamber):
     assert ramp_info.ramp_rate_down == RAMP_DOWN
     assert ramp_info.ramp_target == SETPOINT
 
-def test_humidity_ramp_down(cts_chamber: CTSChamber, mock_cts_chamber):
+def test_humidity_ramp_down(cts_chamber: CTSChamber, mock_cts_chamber: CTSChamberMocker):
     CURRENT = 70.0
     SETPOINT = 50.0
     RAMP_UP = 2.0
     RAMP_DOWN = 1.5
 
     # Set initial humidity above setpoint
-    mock_cts_chamber.set_current_humidity(CURRENT)
+    mock_cts_chamber.humidity_current = CURRENT
 
     cts_chamber.set_humidity(SETPOINT)
     cts_chamber.ramp_to_humidity(SETPOINT, ramp_up_rate=RAMP_UP, ramp_down_rate=RAMP_DOWN)
