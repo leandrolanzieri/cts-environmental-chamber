@@ -1,5 +1,8 @@
 # Changelog
 
+## Version 0.2.0
+- Add chamber mocker module
+
 ## Version 0.1.3
 - Add documentation
 
