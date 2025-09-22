@@ -40,6 +40,8 @@ class CTSChamber:
             Default is 0x81. Must be between 0x81 and 0xA0.
         communication_timeout (Optional[int]): The communication timeout in milliseconds. Default
             is 1000.
+        communication_retries (Optional[int]): The number of retries for communication. Default is
+            3.
         chamber_model (Optional[CTSChamberModel]): The model of the CTS environmental chamber. If
             None, the default model (CTSChamberModel.C_40) will be used. Default is None.
 
@@ -90,6 +92,7 @@ class CTSChamber:
         resource_path: Optional[str] = None,
         resource_manager: Optional[pyvisa.ResourceManager] = None,
         communication_timeout: Optional[int] = None,
+        communication_retries: Optional[int] = 3,
         chamber_model: Optional[CTSChamberModel] = None,
     ):
 
@@ -103,6 +106,10 @@ class CTSChamber:
         assert not (serial_device is not None and resource_path is not None), (
             "Cannot use both serial_device and resource_path at the same time."
         )
+
+        if communication_retries is not None:
+            assert communication_retries >= 0, "communication_retries must be non-negative."
+        self._communication_retries = communication_retries
 
         if resource_path is None:
             resource_path = f"ASRL{serial_device}::INSTR"
@@ -200,8 +207,23 @@ class CTSChamber:
         response = bytearray(response)
         _LOGGER.debug(f"Received frame: {response.hex()}")
 
-        assert response[0] == 0x02, "Response does not start with STX (0x02)"
-        assert response[-1] == 0x03, "Response does not end with ETX (0x03)"
+        if len(response) < 4:
+            _LOGGER.error("Invalid response length")
+            raise CTSChamberCommandError(
+                f"Invalid response length: {len(response)}. Expected at least 4 bytes."
+            )
+
+        if response[0] != 0x02:
+            _LOGGER.error("Response does not start with STX (0x02)")
+            raise CTSChamberCommandError(
+                f"Response does not start with STX (0x02): {response.hex()}"
+            )
+
+        if response[-1] != 0x03:
+            _LOGGER.error("Response does not end with ETX (0x03)")
+            raise CTSChamberCommandError(
+                f"Response does not end with ETX (0x03): {response.hex()}"
+            )
 
         # Exclude MSB from all bytes
         for i in range(len(response)):
@@ -218,8 +240,40 @@ class CTSChamber:
                 f"Checksum mismatch in response: {response.hex()}"
             )
 
-
         return response[2:-2].decode("ascii")  # Exclude STX and ETX, and checksum
+
+    def _send_cmd_with_retries(self, data: str) -> str:
+        """
+        Sends a command to the device with retries in case of communication errors.
+
+        Args:
+            data: The ASCII string data to be sent to the device.
+
+        Returns:
+            The response from the device as a string.
+
+        Raises:
+            CTSChamberCommandError: If the command fails or the response is invalid.
+            CTSChamberCommunicationError: If there is an error in communication with the device.
+        """
+        attempts = 0
+        while True:
+            try:
+                return self._send_cmd(data)
+            except (CTSChamberCommunicationError, CTSChamberCommandError) as e:
+                attempts += 1
+                if (self._communication_retries is not None and
+                    attempts > self._communication_retries):
+                    _LOGGER.exception(
+                        f"Exceeded maximum retries ({self._communication_retries})"
+                        f" for command: {data}",
+                        exc_info=e
+                    )
+                    raise  # re-raise the last exception
+
+                _LOGGER.warning(
+                    f"Communication error on attempt {attempts} for command: {data}. Retrying..."
+                )
 
     def _get_analog_channel(self, channel: int) -> Tuple[float, float]:
         """
@@ -237,7 +291,7 @@ class CTSChamber:
         """
         assert 0 <= channel <= 6, "Channel must be between 0 and 6"
         message = f"A{channel}"
-        response = self._send_cmd(message)
+        response = self._send_cmd_with_retries(message)
 
         pattern = f"^A{channel}"
         pattern += r" (?:\d{3}|-\d{2})\.\d (?:\d{3}|-\d{2})\.\d$"
@@ -266,7 +320,7 @@ class CTSChamber:
         value_str = f"{value:05.1f}"
         message = f"a{channel} {value_str}"
 
-        response = self._send_cmd(message)
+        response = self._send_cmd_with_retries(message)
 
         if response != "a":
             _LOGGER.error(f"Response does not match expected format: {response}")
@@ -299,7 +353,7 @@ class CTSChamber:
         value_str = "1" if value else "0"
         message = f"s{channel_str} {value_str}"
 
-        response = self._send_cmd(message)
+        response = self._send_cmd_with_retries(message)
 
         if not response.startswith("s") or int(response[-1]) != channel:
             _LOGGER.error(f"Response does not match expected format: {response}")
@@ -403,7 +457,7 @@ class CTSChamber:
         message += f"{channel} "
         message += f"{rate:05.1f}"
 
-        response = self._send_cmd(message)
+        response = self._send_cmd_with_retries(message)
         pattern = r"u" if up else r"d"
 
         if not re.match(pattern, response):
@@ -464,7 +518,7 @@ class CTSChamber:
             raise CTSChamberCommandError("Invalid channel for ramp information.")
 
         message = f"R{channel}"
-        response = self._send_cmd(message)
+        response = self._send_cmd_with_retries(message)
         pattern = (
             rf"^R{channel} "
             r"(?P<ramp_active>[01])"
@@ -516,7 +570,7 @@ class CTSChamber:
             CTSChamberCommunicationError: If there is an error in communication with the device.
         """
         message = "S"
-        response = self._send_cmd(message)
+        response = self._send_cmd_with_retries(message)
 
         pattern = (
             r"^S"
@@ -633,7 +687,7 @@ class CTSChamber:
             CTSChamberCommandError: If the command fails or the response is invalid.
             CTSChamberCommunicationError: If there is an error in communication with the device.
         """
-        return self._send_cmd(command)
+        return self._send_cmd_with_retries(command)
 
     def __del__(self):
         self.close()
