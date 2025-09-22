@@ -88,6 +88,9 @@ class CTSChamberMocker(BaseMocker):
         self.humidity_ramp_down: float = 0.0
         "The ramp-down rate for humidity in K/min."
 
+        self.timeout_commands: int = 0
+        "Number of commands to timeout. Each command will return an empty response."
+
     def _format_float(self, value: float) -> str:
         """
         Format a float value to a string with 5 characters, 1 decimal place.
@@ -362,6 +365,10 @@ class CTSChamberMocker(BaseMocker):
         Raises:
             ValueError: If the SCPI command string is empty.
         """
+        if self.timeout_commands > 0:
+            self.timeout_commands -= 1
+            return bytearray()
+
         frame = bytearray(scpi_string.encode("ascii"))
 
         # Add address
