@@ -1,5 +1,8 @@
 # Changelog
 
+## Version 0.3.0
+- Add command retry logic
+
 ## Version 0.2.0
 - Add chamber mocker module
 
