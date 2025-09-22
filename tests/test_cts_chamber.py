@@ -150,3 +150,41 @@ def test_humidity_ramp_down(cts_chamber: CTSChamber, mock_cts_chamber: CTSChambe
     assert ramp_info.ramp_rate_up == RAMP_UP
     assert ramp_info.ramp_rate_down == RAMP_DOWN
     assert ramp_info.ramp_target == SETPOINT
+
+def test_retry_failed_command(cts_chamber: CTSChamber, mock_cts_chamber: CTSChamberMocker):
+    SETPOINT = 25.0
+
+    # Configure the mocker to timeout the next 2 commands (default retries is 3)
+    mock_cts_chamber.timeout_commands = 2
+
+    cts_chamber.set_temperature(SETPOINT)
+
+    _, setpoint = cts_chamber.get_temperature()
+
+    assert isinstance(setpoint, float)
+    assert setpoint == SETPOINT
+
+def test_command_failure(cts_chamber: CTSChamber, mock_cts_chamber: CTSChamberMocker):
+    SETPOINT = 25.0
+
+    # Configure the mocker to timeout the next 4 commands (default retries is 3)
+    mock_cts_chamber.timeout_commands = 4
+
+    with pytest.raises(Exception):
+        cts_chamber.set_temperature(SETPOINT)
+        cts_chamber.get_temperature()
+        # Should raise an exception due to command failure after retries
+
+def test_no_retries(cts_chamber: CTSChamber, mock_cts_chamber: CTSChamberMocker):
+    SETPOINT = 25.0
+
+    # Configure the mocker to timeout the next command
+    mock_cts_chamber.timeout_commands = 1
+
+    # Set retries to 0
+    cts_chamber._communication_retries = 0
+
+    with pytest.raises(Exception):
+        cts_chamber.set_temperature(SETPOINT)
+        cts_chamber.get_temperature()
+        # Should raise an exception due to no retries allowed
