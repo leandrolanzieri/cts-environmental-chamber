@@ -12,7 +12,7 @@ $ pip install cts-chamber
 
 - Temperature control
 - Humidity control
-- R232 communication
+- RS-232 communication
 
 ## Usage
 
@@ -52,7 +52,7 @@ $ uv run poe test_hil --hil_serial_device /dev/ttyUSB1
 
 ## Status
 
-Currently only the RS232 communication has been tested on the device.
+Currently, only the RS-232 communication has been tested on the device.
 
 ## Documentation
 
@@ -60,4 +60,4 @@ Check out the API documentation of the module [here](https://cts-chamber-8923d6.
 
 ## Feeling like contributing?
 
-Great! Check the [Contributing Guide](CONTRIBUTING.md) to get started.
+Great! Check the [Contributing Guide](#contributing) to get started.
