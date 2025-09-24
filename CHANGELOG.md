@@ -2,6 +2,8 @@
 
 ## Version 0.3.0
 - Add command retry logic
+- Revert exposure of mocker module due to dependency
+- Improve documentation
 
 ## Version 0.2.0
 - Add chamber mocker module
