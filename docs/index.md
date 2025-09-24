@@ -12,17 +12,31 @@ chambers.
 ```
 (Source: user manual. Copyright © Clima Temperatur Systeme, 2025)
 
-## Contents
+## Contents of this Documentation
 
 ```{toctree}
 :maxdepth: 2
-
 Overview <readme>
+```
+```{toctree}
+:maxdepth: 1
+Module Reference <api/modules>
+```
+```{toctree}
+:maxdepth: 2
 Contributions & Help <contributing>
+```
+```{toctree}
+:maxdepth: 1
 License <license>
 Authors <authors>
 Changelog <changelog>
-Module Reference <api/modules>
+```
+
+---
+
+```{include} ../README.md
+:start-after: Interface with a CTS Environmental Chamber.
 ```
 
 ## Indices and tables
