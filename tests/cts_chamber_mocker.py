@@ -1,12 +1,6 @@
 """
 Mocker for the control of a CTS environmental chamber.
 
-To use this mocker, make sure you install the 'mock' extra in your project:
-
-.. code-block:: bash
-
-    pip install cts-chamber[mock]
-
 This mocker simulates the behavior of a CTS environmental chamber, allowing you to set and get
 temperature and humidity setpoints, control the running state, and manage ramp rates for both
 temperature and humidity. It is designed to be used in testing environments where you need to
@@ -18,8 +12,9 @@ The mocker can be accessed via PyVISA by using a resource manager with the mock 
 
     from pyvisa import ResourceManager
     from pyvisa_mock.base.register import register_resource
-    from cts_chamber.cts_chamber_mocker import CTSChamberMocker
     from cts_chamber import CTSChamber
+
+    from tests.cts_chamber_mocker import CTSChamberMocker
 
     resource_manager = ResourceManager(visa_library="@mock")
 
@@ -34,7 +29,6 @@ The mocker can be accessed via PyVISA by using a resource manager with the mock 
 
 """
 
-import logging
 from typing import Any
 
 from pyvisa_mock.base.base_mocker import BaseMocker, scpi_raw_regex
@@ -43,7 +37,6 @@ __author__ = "Leandro Lanzieri"
 __copyright__ = "Deutsches Elektronen-Synchrotron, DESY"
 __license__ = "LGPL-3.0"
 
-_LOGGER = logging.getLogger(__name__)
 
 class CTSChamberMocker(BaseMocker):
     """

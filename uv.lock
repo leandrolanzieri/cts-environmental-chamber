@@ -1,5 +1,5 @@
 version = 1
-revision = 2
+revision = 3
 requires-python = ">=3.10"
 resolution-markers = [
     "python_full_version >= '3.11'",
@@ -190,11 +190,6 @@ dependencies = [
     { name = "pyvisa-py" },
 ]
 
-[package.optional-dependencies]
-mock = [
-    { name = "pyvisa-mock" },
-]
-
 [package.dev-dependencies]
 dev = [
     { name = "myst-parser", extra = ["linkify"] },
@@ -213,10 +208,8 @@ dev = [
 requires-dist = [
     { name = "pyserial" },
     { name = "pyvisa" },
-    { name = "pyvisa-mock", marker = "extra == 'mock'", git = "https://github.com/leandrolanzieri/pyvisa-mock.git?rev=fixes" },
     { name = "pyvisa-py" },
 ]
-provides-extras = ["mock"]
 
 [package.metadata.requires-dev]
 dev = [

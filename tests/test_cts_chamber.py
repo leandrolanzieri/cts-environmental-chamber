@@ -1,9 +1,9 @@
 import time
 
 import pytest
+from cts_chamber_mocker import CTSChamberMocker
 
 from cts_chamber import CTSChamber
-from cts_chamber.cts_chamber_mocker import CTSChamberMocker
 
 
 def test_temperature_setpoint(cts_chamber: CTSChamber):
