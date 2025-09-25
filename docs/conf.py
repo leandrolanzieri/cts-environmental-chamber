@@ -10,6 +10,7 @@
 import os
 import shutil
 import sys
+from importlib.metadata import version as get_version
 
 # -- Path setup --------------------------------------------------------------
 
@@ -116,10 +117,7 @@ copyright = "2025, Deutsches Elektronen-Synchrotron, DESY"
 # release: The full version, including alpha/beta/rc tags.
 # If you don’t need the separation provided between version and release,
 # just set them both to the same value.
-try:
-    from cts_chamber import __version__ as version
-except ImportError:
-    version = ""
+version = f"Version {get_version("cts-chamber")}"
 
 if not version or version.lower() == "unknown":
     version = os.getenv("READTHEDOCS_VERSION", "unknown")  # automatically set by RTD
