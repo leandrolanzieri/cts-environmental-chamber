@@ -34,7 +34,7 @@ allow-direct-references = true
 [tool.uv-dynamic-versioning]
 vcs = "git"
 style = "pep440"
-bump = true
+bump = false
 
 [dependency-groups]
 dev = [
