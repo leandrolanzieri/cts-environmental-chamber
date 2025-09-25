@@ -11,6 +11,7 @@ import os
 import shutil
 import sys
 from importlib.metadata import version as get_version
+from packaging.version import Version
 
 # -- Path setup --------------------------------------------------------------
 
@@ -117,7 +118,8 @@ copyright = "2025, Deutsches Elektronen-Synchrotron, DESY"
 # release: The full version, including alpha/beta/rc tags.
 # If you don’t need the separation provided between version and release,
 # just set them both to the same value.
-version = f"Version {get_version("cts-chamber")}"
+_version = Version(get_version("cts-chamber"))
+version = f"Version {_version.base_version}"
 
 if not version or version.lower() == "unknown":
     version = os.getenv("READTHEDOCS_VERSION", "unknown")  # automatically set by RTD
@@ -181,7 +183,7 @@ html_theme_options = {}
 
 # The name for this set of Sphinx documents.  If None, it defaults to
 # "<project> v<release> documentation".
-# html_title = None
+html_title = f"Documentation for cts-chamber ({version})"
 
 # A shorter title for the navigation bar.  Default is the same as html_title.
 # html_short_title = None
