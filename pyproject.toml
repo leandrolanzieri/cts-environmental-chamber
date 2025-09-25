@@ -47,7 +47,7 @@ dev = [
     "pre-commit>=3.4.0",
     "myst-parser[linkify]",
     "sphinx>=3.2.1",
-    "sphinx_rtd_theme",
+    "furo",
 ]
 
 [tool.pytest.ini_options]
