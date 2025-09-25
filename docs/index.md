@@ -1,16 +1,15 @@
-# cts-chamber - Control Interface for CTS Environmental Chambers
+# Control Interface for CTS Environmental Chambers
 
 **cts-chamber** is a Python package to control the Clima Temperature Systeme (CTS) environmental
 chambers.
 
-```{image} _static/cts.png
+```{figure} _static/cts.png
 :alt: Image of the front of a CTS environmental chamber
 :class: bg-primary
-:width: 600px
+:width: 400px
 :align: center
-
-```
 (Source: user manual. Copyright © Clima Temperatur Systeme, 2025)
+```
 
 ## Contents of this Documentation
 
