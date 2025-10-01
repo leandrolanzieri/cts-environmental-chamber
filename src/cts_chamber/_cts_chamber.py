@@ -31,19 +31,20 @@ class CTSChamber:
     Args:
         serial_device (Optional[str]): The serial device to use for communication, in case RS-232
             or USB (via an adapter) is used. Cannot be used together with resource_path. Default is
-            None.
+            ``None``.
         resource_path (Optional[str]): The resource path to use for communication. Cannot be used
-            together with serial_device. Default is None.
+            together with serial_device. Default is ``None``.
         resource_manager (Optional[pyvisa.ResourceManager]): The resource manager to use for
-            communication. If None, a new resource manager will be created. Default is None.
+            communication. If ``None``, a new resource manager will be created. Default is ``None``.
         ascii_protocol_address (Optional[int]): The ASCII protocol address to use for communication.
             Default is 0x81. Must be between 0x81 and 0xA0.
         communication_timeout (Optional[int]): The communication timeout in milliseconds. Default
             is 1000.
         communication_retries (Optional[int]): The number of retries for communication. Default is
             3.
-        chamber_model (Optional[CTSChamberModel]): The model of the CTS environmental chamber. If
-            None, the CTSChamberModel.C_40 model will be used. Default is None.
+        chamber_model (Optional[cts_chamber.CTSChamberModel]): The model of the CTS environmental
+            chamber. If ``None``, the cts_chamber.CTSChamberModel.C_40 model will be used. Default
+            is ``None``.
 
     Raises:
         CTSChamberCommunicationError: If the connection to the device cannot be established.
