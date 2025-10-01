@@ -74,7 +74,11 @@ extensions = [
     "sphinx.ext.ifconfig",
     "sphinx.ext.mathjax",
     "sphinx.ext.napoleon",
+    "sphinx.ext.autodoc.typehints",
 ]
+
+autodoc_typehints = "both"
+
 
 # Add any paths that contain templates here, relative to this directory.
 templates_path = ["_templates"]
