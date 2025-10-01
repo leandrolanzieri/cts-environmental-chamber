@@ -34,7 +34,7 @@ class CTSChamber:
             None.
         resource_path (Optional[str]): The resource path to use for communication. Cannot be used
             together with serial_device. Default is None.
-        resource_manager (pyvisa.Optional[ResourceManager]): The resource manager to use for
+        resource_manager (Optional[pyvisa.ResourceManager]): The resource manager to use for
             communication. If None, a new resource manager will be created. Default is None.
         ascii_protocol_address (Optional[int]): The ASCII protocol address to use for communication.
             Default is 0x81. Must be between 0x81 and 0xA0.
@@ -43,7 +43,7 @@ class CTSChamber:
         communication_retries (Optional[int]): The number of retries for communication. Default is
             3.
         chamber_model (Optional[CTSChamberModel]): The model of the CTS environmental chamber. If
-            None, the default model (CTSChamberModel.C_40) will be used. Default is None.
+            None, the CTSChamberModel.C_40 model will be used. Default is None.
 
     Raises:
         CTSChamberCommunicationError: If the connection to the device cannot be established.
@@ -58,7 +58,7 @@ class CTSChamber:
     _RS232_BAUDRATE = 19200
     """Baud rate for the RS232 communication."""
 
-    _RS323_BITS = 8
+    _RS232_BITS = 8
     """Number of bits for the RS232 communication."""
 
     _RS232_STOP_BITS = pyvisa.constants.StopBits.one
@@ -137,7 +137,7 @@ class CTSChamber:
 
         self._resource.timeout = self._communication_timeout
         self._resource.baud_rate = self._RS232_BAUDRATE
-        self._resource.data_bits = self._RS323_BITS
+        self._resource.data_bits = self._RS232_BITS
         self._resource.stop_bits = self._RS232_STOP_BITS
         self._resource.parity = self._RS232_PARITY
         self._resource.flow_control = self._RS232_FLOW_CONTROL
