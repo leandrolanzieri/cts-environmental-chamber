@@ -9,6 +9,7 @@
 
 import os
 import sys
+from datetime import date
 from importlib.metadata import version as get_version
 from packaging.version import Version
 
@@ -79,7 +80,7 @@ master_doc = "index"
 
 # General information about the project.
 project = "cts-chamber"
-copyright = "2025, Deutsches Elektronen-Synchrotron, DESY"
+copyright = f"{date.today().year}, Deutsches Elektronen-Synchrotron, DESY"
 
 # The version info for the project you're documenting, acts as replacement for
 # |version| and |release|, also used in various other places throughout the

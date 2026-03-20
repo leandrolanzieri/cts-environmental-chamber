@@ -23,7 +23,7 @@ terms of behavior guidelines.
 
 If you experience bugs or general issues with `cts-chamber`,
 please have a look on the
-[issue tracker](https://gitlab.desy.de/leandro.lanzieri/cts-chamber/-/issues).
+[issue tracker](https://github.com/leandrolanzieri/cts-environmental-chamber/issues).
 If you don\'t see anything useful there, please feel free to fire an
 issue report or write email (check pypi.org or sources for the address).
 
@@ -93,8 +93,8 @@ will automatically create and manage a virtual environment for you.
 
 1.  Clone this copy to your local disk:
 
-        $ git clone git@gitlab.desy.de:leandro.lanzieri/cts-chamber.git
-        $ cd cts-chamber
+        $ git clone git@github.com:leandrolanzieri/cts-environmental-chamber.git
+        $ cd cts-environmental-chamber
 
 2.  Install the project and its dependencies using `uv`:
 
@@ -165,16 +165,13 @@ will automatically create and manage a virtual environment for you.
 
 ### Submit your contribution
 
-1.  If everything works fine, push your local branch to GitLab with:
+1.  If everything works fine, push your local branch to GitHub with:
 
         $ git push -u origin my-feature
 
 
-2.  Go to the web page of your fork and click \"Create merge request\" to
+2.  Go to the web page of your fork and click "Create pull request" to
     send your changes for review.
-
-You will need an account for this. Check
-[this section](#getting-an-account-on-this-gitlab-instance).
 
 ### Troubleshooting
 
@@ -211,10 +208,7 @@ package:
     applied to all sorts of environments, including private companies
     and proprietary code bases.
 
-## Getting an Account on this GitLab Instance
+## Getting an Account on GitHub
 
-To file issues and merge requests you'll need an account with `https://gitlab.desy.de`.
-If you happen to have a DESY account you can directly sign in.
-In case you don't have a DESY account, browse to the
-[sign in page](https://gitlab.desy.de/users/sign_in), and click on `Helmholtz AAI`.
-There, you can choose different identity providers, including Google and GitHub.
+To file issues and open pull requests you'll need a [GitHub account](https://github.com/join).
+Once you have an account, you can fork the repository and submit your contributions.

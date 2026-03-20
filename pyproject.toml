@@ -15,11 +15,11 @@ dependencies = [
 classifiers = ["Development Status :: 4 - Beta", "Programming Language :: Python"]
 
 [project.urls]
-Homepage = "https://cts-chamber-8923d6.pages.desy.de"
-Source = "https://gitlab.desy.de/leandro.lanzieri/cts-chamber"
-Documentation = "https://cts-chamber-8923d6.pages.desy.de"
-Changelog = "https://cts-chamber-8923d6.pages.desy.de/changelog.html"
-Issues = "https://gitlab.desy.de/leandro.lanzieri/cts-chamber/-/issues"
+Homepage = "https://leandrolanzieri.github.io/cts-environmental-chamber"
+Source = "https://github.com/leandrolanzieri/cts-environmental-chamber"
+Documentation = "https://leandrolanzieri.github.io/cts-environmental-chamber"
+Changelog = "https://leandrolanzieri.github.io/cts-environmental-chamber/changelog.html"
+Issues = "https://github.com/leandrolanzieri/cts-environmental-chamber/issues"
 
 [build-system]
 requires = ["hatchling", "uv-dynamic-versioning"]

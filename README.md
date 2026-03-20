@@ -56,7 +56,7 @@ Currently, only the RS-232 communication has been tested on the device.
 
 ## Documentation
 
-Check out the API documentation of the module [here](https://cts-chamber-8923d6.pages.desy.de/).
+Check out the API documentation of the module [here](https://leandrolanzieri.github.io/cts-environmental-chamber/).
 
 ## Feeling like contributing?
 
